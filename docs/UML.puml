@@ -1,0 +1,141 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+
+class Game {
+  -GameType type
+  -int size
+  -Board board
+  -RuleStrategy rules
+  -StoneColor currentPlayer
+  -GamePhase phase
+  -Caretaker caretaker
+  +Result play(Move move)
+  +Result undo()
+  +Result resign(StoneColor player)
+  +GameMemento createMemento()
+  +void restore(GameMemento m)
+  +GameViewData toViewData()
+}
+
+class Board {
+  -int size
+  -Piece[][] cells
+  +boolean isInside(Position p)
+  +boolean isEmpty(Position p)
+  +void place(Position p, StoneColor c)
+  +Board copy()
+  +Iterator<Cell> iterator()
+}
+
+interface RuleStrategy {
+  +String description()
+  +ValidationResult validate(Game g, Move m)
+  +MoveOutcome apply(Game g, Move m)
+}
+
+class GomokuRule {
+  +ValidationResult validate(Game g, Move m)
+  +MoveOutcome apply(Game g, Move m)
+}
+
+class GoRule {
+  +ValidationResult validate(Game g, Move m)
+  +MoveOutcome apply(Game g, Move m)
+  -Score scoreChinese(Board b)
+}
+
+class GameFactory {
+  +Game create(String type, int size)
+  +boolean isValidSize(int size)
+}
+
+class GameMemento {
+  -Board board
+  -StoneColor currentPlayer
+  -GamePhase phase
+  -Move lastMove
+}
+
+class Caretaker {
+  -Deque<GameMemento> history
+  -int undoLimit
+  +void push(GameMemento m)
+  +GameMemento pop()
+  +boolean canUndo()
+}
+
+class MementoRepository {
+  +Result save(Game g, String path)
+  +Game load(String path)
+}
+
+class GameFacade {
+  +Result start(String type, int size)
+  +Result place(int x, int y)
+  +Result pass()
+  +Result undo()
+  +Result save(String path)
+  +Result load(String path)
+  +GameViewData getViewData()
+}
+
+class GameSession {
+  -Game game
+  -SessionState state
+  +Result place(Move m)
+  +Result undo()
+}
+
+abstract class SessionState {
+  +Result start(GameSession s, String t, int n)
+  +Result place(GameSession s, Move m)
+  +Result undo(GameSession s)
+}
+
+class NotStartedState
+class PlayingState
+class FinishedState
+
+class ConsoleClient {
+  +void run()
+}
+
+interface UIComponent {
+  +void render(StringBuilder out, RenderContext ctx)
+}
+
+class CompositeComponent {
+  -List<UIComponent> children
+  +void render(StringBuilder out, RenderContext ctx)
+}
+
+class ConsoleUIDesign {
+  +List<ComponentType> getComponents()
+}
+
+class UIComponentBuilder {
+  +ConsoleView build(ConsoleUIDesign design)
+}
+
+Game "1" --> "1" Board
+Game --> RuleStrategy
+RuleStrategy <|.. GomokuRule
+RuleStrategy <|.. GoRule
+Game --> GameMemento
+GameMemento --> Board
+Caretaker o-- GameMemento
+MementoRepository --> GameFactory
+MementoRepository --> GameMemento
+GameFacade --> GameSession
+GameSession --> Game
+GameSession --> SessionState
+SessionState <|-- NotStartedState
+SessionState <|-- PlayingState
+SessionState <|-- FinishedState
+ConsoleClient --> GameFacade
+ConsoleClient --> UIComponent
+UIComponent <|.. CompositeComponent
+UIComponentBuilder --> ConsoleUIDesign
+UIComponentBuilder --> CompositeComponent
+@enduml
