@@ -118,6 +118,53 @@ class UIComponentBuilder {
   +ConsoleView build(ConsoleUIDesign design)
 }
 
+interface GuiView {
+  +void render(GameViewData data)
+  +void showFeedback(Result result)
+  +void setTipsVisible(boolean visible)
+}
+
+class GuiController {
+  -GameFacade facade
+  -GuiView view
+  +void startGame(String type, int size)
+  +void onBoardClick(int row, int col)
+  +void pass()
+  +void undo()
+  +void toggleTips()
+}
+
+class GameFrame {
+  -BoardPanel boardPanel
+  -ControlPanel controlPanel
+  +void render(GameViewData data)
+  +static void launch()
+}
+
+class BoardPanel {
+  -GameViewData view
+  -BoardGeometry geometry
+  +void setView(GameViewData data)
+}
+
+class ControlPanel {
+  -GuiController controller
+  +void render(GameViewData data)
+  +void setTipsVisible(boolean visible)
+}
+
+class BoardGeometry {
+  -int size
+  -int spacing
+  +int rowAt(int py)
+  +int colAt(int px)
+}
+
+class StoneImageFactory {
+  -Map<Integer, BufferedImage[]> cache
+  +BufferedImage getStone(StoneColor c, int d)
+}
+
 Game "1" --> "1" Board
 Game --> RuleStrategy
 RuleStrategy <|.. GomokuRule
@@ -138,4 +185,12 @@ ConsoleClient --> UIComponent
 UIComponent <|.. CompositeComponent
 UIComponentBuilder --> ConsoleUIDesign
 UIComponentBuilder --> CompositeComponent
+GuiController --> GameFacade
+GuiController --> GuiView
+GuiView <|.. GameFrame
+GameFrame --> BoardPanel
+GameFrame --> ControlPanel
+BoardPanel --> BoardGeometry
+BoardPanel --> StoneImageFactory
+BoardPanel --> GameViewData
 @enduml

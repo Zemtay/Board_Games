@@ -1,6 +1,6 @@
 # 棋类对战平台（大作业第一阶段）
 
-单人完成的面向对象的棋类对战平台。第一阶段实现五子棋与围棋的玩家-玩家对战、局面管理、终局判断、非法输入处理、悔棋、投子认负、存档与读档。界面为控制台命令行。
+单人完成的面向对象的棋类对战平台。第一阶段实现五子棋与围棋的玩家-玩家对战、局面管理、终局判断、非法输入处理、悔棋、投子认负、存档与读档。同时提供**控制台命令行**与 **Swing 图形界面**两种形式，用户启动时可选择，两者共用同一套后端。
 
 > 当前状态：代码与设计文档已完成；已在本地初始化 Git 仓库并保留完整的本地 Commit 记录，**未添加远程仓库、未上传网络**。
 
@@ -21,13 +21,14 @@ bigwork/
 │       ├── session/                 状态模式
 │       ├── client/                  控制台客户端与命令模式
 │       ├── ui/                      组件化控制台界面
+│       ├── gui/                     Swing 图形界面与控制器
 │       └── selftest/                自测程序
 ├── docs/
 │   ├── 设计文档-第一阶段.md
 │   ├── UML.puml
 │   └── 演示视频脚本.md
-├── build.sh / run.sh / run-tests.sh
-├── build.bat / run.bat / run-tests.bat
+├── build.sh / run.sh / run-tests.sh / run-gui.sh / run-cli.sh
+├── build.bat / run.bat / run-tests.bat / run-gui.bat / run-cli.bat
 └── saves/                           建议的存档目录
 ```
 
@@ -39,7 +40,9 @@ bigwork/
 
 ```bash
 ./build.sh
-./run.sh
+./run.sh          # 交互终端会弹出界面选择框
+./run-gui.sh      # 直接启动 GUI
+./run-cli.sh      # 直接启动命令行
 ./run-tests.sh
 ```
 
@@ -48,6 +51,8 @@ bigwork/
 ```bat
 build.bat
 run.bat
+run-gui.bat
+run-cli.bat
 run-tests.bat
 ```
 
@@ -55,11 +60,22 @@ run-tests.bat
 
 ```bash
 javac -encoding UTF-8 -d out $(find src -name "*.java")
-java -Dfile.encoding=UTF-8 -cp out Main
+java -Dfile.encoding=UTF-8 -cp out Main --gui    # 图形界面
+java -Dfile.encoding=UTF-8 -cp out Main --cli    # 命令行
 java -Dfile.encoding=UTF-8 -cp out bigwork.selftest.SelfTest
 ```
 
-## 指令列表
+## 界面选择
+
+| 启动方式 | 效果 |
+|---|---|
+| `run.sh` / `run.bat`（无参数） | 交互终端弹出选择框，可选命令行或 GUI |
+| `--gui` / `run-gui.sh` / `run-gui.bat` | 直接进入图形界面 |
+| `--cli` / `run-cli.sh` / `run-cli.bat` | 直接进入命令行 |
+
+图形界面操作：选择棋种与棋盘大小后点「开始游戏」；鼠标点击棋盘交叉点落子（行列编号与控制台一致）；按钮支持虚着、悔棋、认负、保存、读取和提示显隐。棋子使用带立体效果的图片绘制，最后一手有标记。
+
+## 指令列表（命令行）
 
 | 指令 | 说明 |
 |---|---|
