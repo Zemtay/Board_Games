@@ -142,11 +142,14 @@ public final class GameSession {
         try {
             Game loaded = repository.load(path);
             game = loaded;
-            state = loaded.getPhase() == GamePhase.FINISHED
-                    ? FinishedState.getInstance()
-                    : PlayingState.getInstance();
-            return Result.ok("已从存档恢复局面：" + path.trim()
-                    + "，当前为 " + loaded.getType().getDisplayName() + "。");
+            boolean finished = loaded.getPhase() == GamePhase.FINISHED;
+            state = finished ? FinishedState.getInstance() : PlayingState.getInstance();
+            String message = "已从存档恢复局面：" + path.trim()
+                    + "，当前为 " + loaded.getType().getDisplayName() + "。";
+            if (finished) {
+                message += " 该存档是已结束的棋局，如需继续对局请点击「重新开始」或「开始新局」。";
+            }
+            return Result.ok(message);
         } catch (SaveLoadException e) {
             return Result.error(e.getMessage());
         }

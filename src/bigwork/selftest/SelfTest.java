@@ -35,6 +35,7 @@ public final class SelfTest {
         testGoPassEndsGame();
         testUndoLimit();
         testSaveAndLoad();
+        testFacadeSaveLoadContinue();
         testFactoryValidation();
         testCommandParser();
         testFacadeRowColumnMapping();
@@ -148,6 +149,41 @@ public final class SelfTest {
             }
         } catch (Exception e) {
             check("存档读档异常：" + e.getMessage(), false);
+        }
+    }
+
+    private static void testFacadeSaveLoadContinue() {
+        try {
+            File file = File.createTempFile("bigwork-facade", ".save");
+            String path = file.getAbsolutePath();
+
+            GameFacade playing = new GameFacade();
+            playing.start("gomoku", 8);
+            playing.place(1, 1);
+            check("对局中保存成功", playing.save(path).isOk());
+            check("保存后可继续落子", playing.place(1, 2).isOk());
+
+            GameFacade loaded = new GameFacade();
+            check("读档成功", loaded.load(path).isOk());
+            check("读档后阶段为进行中",
+                    loaded.getViewData().getPhase() == GamePhase.PLAYING);
+            check("读档后可继续落子", loaded.place(2, 2).isOk());
+
+            GameFacade finished = new GameFacade();
+            finished.start("go", 9);
+            finished.pass();
+            finished.pass();
+            check("终局阶段存档成功", finished.save(path).isOk());
+            check("终局存档读档成功", loaded.load(path).isOk());
+            check("终局存档读档后阶段仍为终局",
+                    loaded.getViewData().getPhase() == GamePhase.FINISHED);
+            check("终局存档读档后落子被拒绝", !loaded.place(3, 3).isOk());
+
+            if (!file.delete()) {
+                file.deleteOnExit();
+            }
+        } catch (Exception e) {
+            check("外观层读档续弈异常：" + e.getMessage(), false);
         }
     }
 
