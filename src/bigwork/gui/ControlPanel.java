@@ -68,6 +68,11 @@ public final class ControlPanel extends JPanel {
             } else if (type == GameType.GO) {
                 sizeSpinner.setValue(Integer.valueOf(19));
             }
+            if (type != null) {
+                controller.showMessage("已选择" + type.getDisplayName()
+                        + "，点击「" + startButton.getText() + "」即可开始新对局。");
+                controller.refresh();
+            }
         });
 
         add(buildSetupArea(), BorderLayout.NORTH);
@@ -171,7 +176,10 @@ public final class ControlPanel extends JPanel {
         boolean playing = data.getPhase() == GamePhase.PLAYING;
         boolean isGo = data.getGameName().contains("围棋");
 
-        statusArea.setText(buildStatusText(data));
+        startButton.setText(started ? "开始新局" : "开始游戏");
+        GameType pendingType = (GameType) typeCombo.getSelectedItem();
+        int pendingSize = ((Integer) sizeSpinner.getValue()).intValue();
+        statusArea.setText(buildStatusText(data, pendingType, pendingSize));
         logArea.setText(buildLogText(data));
         hintArea.setText(buildHintText(data, started, playing));
 
@@ -198,7 +206,7 @@ public final class ControlPanel extends JPanel {
         return area;
     }
 
-    private static String buildStatusText(GameViewData data) {
+    private static String buildStatusText(GameViewData data, GameType pendingType, int pendingSize) {
         if (!data.isGameExists()) {
             return "尚未开始游戏。\n选择棋种与棋盘大小后点击「开始游戏」。";
         }
@@ -210,6 +218,14 @@ public final class ControlPanel extends JPanel {
                 .append("\n剩余悔棋：").append(data.getRemainingUndo()).append(" 步");
         if (data.getPhase() == GamePhase.FINISHED) {
             sb.append("\n结果：").append(data.getResultMessage());
+        }
+        if (pendingType != null) {
+            boolean different = !data.getGameName().equals(pendingType.getDisplayName())
+                    || data.getSize() != pendingSize;
+            if (different) {
+                sb.append("\n待开新局：").append(pendingType.getDisplayName())
+                        .append(" ").append(pendingSize).append("×").append(pendingSize);
+            }
         }
         return sb.toString();
     }

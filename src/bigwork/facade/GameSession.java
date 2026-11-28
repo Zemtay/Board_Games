@@ -36,6 +36,16 @@ public final class GameSession {
         return state.start(this, type, size);
     }
 
+    /**
+     * 图形界面的“开始新局”入口：不论当前阶段，直接以指定棋种和尺寸创建新棋局。
+     * <p>
+     * 与 start 的区别是绕过阶段约束，用于 GUI 中切换棋种后立即开新局；
+     * 命令行仍通过 start/restart 遵循状态模式约束。
+     */
+    public Result startNewGame(String type, int size) {
+        return performStart(type, size);
+    }
+
     public Result restart() {
         return state.restart(this);
     }

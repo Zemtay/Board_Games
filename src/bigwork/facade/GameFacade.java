@@ -34,6 +34,11 @@ public final class GameFacade {
         return session.start(type, size);
     }
 
+    /** GUI 专用：任意阶段均可按选定棋种和大小开始新局，当前对局会被放弃。 */
+    public Result startNewGame(String type, int size) {
+        return session.startNewGame(type, size);
+    }
+
     public Result restart() {
         return session.restart();
     }

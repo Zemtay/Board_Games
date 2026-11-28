@@ -72,6 +72,7 @@ class MementoRepository {
 
 class GameFacade {
   +Result start(String type, int size)
+  +Result startNewGame(String type, int size)
   +Result place(int row, int col)
   +Result pass()
   +Result undo()
@@ -83,6 +84,7 @@ class GameFacade {
 class GameSession {
   -Game game
   -SessionState state
+  +Result startNewGame(String type, int size)
   +Result place(Move m)
   +Result undo()
 }

@@ -203,6 +203,9 @@ public final class SelfTest {
         check("落子后棋谱有一条记录", facade.getViewData().getMoveLog().size() == 1);
         Result restarted = facade.restart();
         check("重新开始清空棋谱", restarted.isOk() && facade.getViewData().getMoveLog().isEmpty());
+
+        Result startWhilePlaying = facade.start("go", 9);
+        check("命令行 start 仍受阶段约束", !startWhilePlaying.isOk());
     }
 
     private static void testGuiComponents() {
@@ -243,6 +246,14 @@ public final class SelfTest {
         controller.onBoardClick(5, 1);
         check("GUI 控制器把点击转发到后端",
                 controller.getFacade().getViewData().getBoardColor(0, 4) == StoneColor.BLACK);
+
+        controller.startGame("go", 19);
+        check("GUI 对局中可切换棋种开新局",
+                "围棋".equals(controller.getFacade().getViewData().getGameName())
+                        && controller.getFacade().getViewData().getSize() == 19
+                        && controller.getFacade().getViewData().getMoveLog().isEmpty()
+                        && controller.getFacade().getViewData().getBoardColor(0, 4) == StoneColor.EMPTY);
+
         controller.toggleTips();
         check("GUI 控制器可切换提示显隐", !controller.isTipsVisible());
     }

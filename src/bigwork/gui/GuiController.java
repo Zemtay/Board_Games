@@ -36,7 +36,14 @@ public final class GuiController {
     }
 
     public void startGame(String typeKey, int size) {
-        apply(facade.start(typeKey, size));
+        apply(facade.startNewGame(typeKey, size));
+    }
+
+    /** 向界面显示一条普通提示，用于棋种/尺寸配置变化的即时反馈。 */
+    public void showMessage(String message) {
+        if (view != null) {
+            view.showFeedback(Result.ok(message));
+        }
     }
 
     public void restart() {
