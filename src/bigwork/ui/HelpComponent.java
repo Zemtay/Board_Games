@@ -14,7 +14,7 @@ public final class HelpComponent implements UIComponent {
         out.append("可用指令：").append(line);
         out.append("  start <gomoku|go> <8-19>   开始新游戏").append(line);
         out.append("  restart                    重新开始当前棋局").append(line);
-        out.append("  play <x> <y>               在 1 基坐标处落子").append(line);
+        out.append("  play <行> <列>             在指定行列落子，先行后列，均从 1 开始").append(line);
         out.append("  pass                       虚着（仅围棋）").append(line);
         out.append("  undo                       悔棋一步，每局最多 3 步").append(line);
         out.append("  resign                     投子认负").append(line);

@@ -38,9 +38,9 @@ public final class GameFacade {
         return session.restart();
     }
 
-    /** x、y 使用界面上的 1 基坐标。 */
-    public Result place(int x, int y) {
-        return session.place(Move.place(Position.of(x - 1, y - 1)));
+    /** row、col 使用界面上的 1 基坐标，语义为“先行后列”。 */
+    public Result place(int row, int col) {
+        return session.place(Move.place(Position.of(col - 1, row - 1)));
     }
 
     public Result pass() {

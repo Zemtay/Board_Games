@@ -72,7 +72,7 @@ class MementoRepository {
 
 class GameFacade {
   +Result start(String type, int size)
-  +Result place(int x, int y)
+  +Result place(int row, int col)
   +Result pass()
   +Result undo()
   +Result save(String path)

@@ -31,6 +31,7 @@ public final class SelfTest {
         testSaveAndLoad();
         testFactoryValidation();
         testCommandParser();
+        testFacadeRowColumnMapping();
         testStateRestrictionsAndRestart();
 
         System.out.println();
@@ -169,6 +170,16 @@ public final class SelfTest {
                 "play".equals(parsed.getName())
                         && parsed.getArgs().length == 2
                         && "3 4".equals(CommandParser.join(parsed.getArgs())));
+    }
+
+    private static void testFacadeRowColumnMapping() {
+        GameFacade facade = new GameFacade();
+        facade.start("gomoku", 8);
+        facade.place(3, 5);
+        check("外观层按先行后列映射坐标",
+                facade.getViewData().getBoardColor(4, 2) == StoneColor.BLACK
+                        && facade.getViewData().getBoardColor(2, 4) == StoneColor.EMPTY
+                        && Position.of(4, 2).toString().equals("(3,5)"));
     }
 
     private static void testStateRestrictionsAndRestart() {

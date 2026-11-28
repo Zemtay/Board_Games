@@ -21,14 +21,24 @@ public final class Position implements Serializable {
         return new Position(x, y);
     }
 
-    /** 返回界面显示用的 1 基坐标。 */
-    public int getDisplayX() {
+    /** 内部 x 表示列，返回界面显示用的 1 基列号。 */
+    public int getDisplayColumn() {
         return x + 1;
     }
 
-    /** 返回界面显示用的 1 基坐标。 */
-    public int getDisplayY() {
+    /** 内部 y 表示行，返回界面显示用的 1 基行号。 */
+    public int getDisplayRow() {
         return y + 1;
+    }
+
+    /** 返回界面显示用的 1 基列号。 */
+    public int getDisplayX() {
+        return getDisplayColumn();
+    }
+
+    /** 返回界面显示用的 1 基行号。 */
+    public int getDisplayY() {
+        return getDisplayRow();
     }
 
     public int getX() {
@@ -58,6 +68,6 @@ public final class Position implements Serializable {
 
     @Override
     public String toString() {
-        return "(" + getDisplayX() + "," + getDisplayY() + ")";
+        return "(" + getDisplayRow() + "," + getDisplayColumn() + ")";
     }
 }
