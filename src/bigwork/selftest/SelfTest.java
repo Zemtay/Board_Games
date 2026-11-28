@@ -2,6 +2,7 @@ package bigwork.selftest;
 
 import bigwork.client.CommandParser;
 import bigwork.common.GamePhase;
+import bigwork.common.GameViewData;
 import bigwork.common.Move;
 import bigwork.common.Position;
 import bigwork.common.Result;
@@ -9,8 +10,13 @@ import bigwork.common.StoneColor;
 import bigwork.core.Game;
 import bigwork.facade.GameFacade;
 import bigwork.factory.GameFactory;
+import bigwork.gui.BoardGeometry;
+import bigwork.gui.GuiController;
+import bigwork.gui.GuiView;
+import bigwork.gui.StoneImageFactory;
 import bigwork.persist.MementoRepository;
 
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 
@@ -33,6 +39,7 @@ public final class SelfTest {
         testCommandParser();
         testFacadeRowColumnMapping();
         testStateRestrictionsAndRestart();
+        testGuiComponents();
 
         System.out.println();
         System.out.println("自测结束：通过 " + passed + " 项，失败 " + failed + " 项。");
@@ -196,6 +203,48 @@ public final class SelfTest {
         check("落子后棋谱有一条记录", facade.getViewData().getMoveLog().size() == 1);
         Result restarted = facade.restart();
         check("重新开始清空棋谱", restarted.isOk() && facade.getViewData().getMoveLog().isEmpty());
+    }
+
+    private static void testGuiComponents() {
+        BoardGeometry geometry = new BoardGeometry(19, 600, 600);
+        int first = geometry.lineAt(0);
+        int last = geometry.lineAt(18);
+        check("GUI 首末网格线位于面板内", first > 0 && last < 600);
+        check("GUI 像素换算到左上角交叉点",
+                geometry.rowAt(first) == 0 && geometry.colAt(first) == 0);
+        check("GUI 像素换算到右下角交叉点",
+                geometry.rowAt(last) == 18 && geometry.colAt(last) == 18);
+        check("GUI 忽略棋盘外的点击",
+                geometry.colAt(first - geometry.getSpacing()) == -1
+                        && geometry.rowAt(last + geometry.getSpacing()) == -1);
+
+        BoardGeometry small = new BoardGeometry(8, 400, 400);
+        check("GUI 8 路棋盘坐标换算正确",
+                small.rowAt(small.lineAt(7)) == 7 && small.colAt(small.lineAt(7)) == 7);
+
+        BufferedImage black = StoneImageFactory.getInstance().getStone(StoneColor.BLACK, 24);
+        BufferedImage cached = StoneImageFactory.getInstance().getStone(StoneColor.BLACK, 24);
+        check("GUI 棋子图片被享元复用", black != null && black == cached);
+        check("GUI 空格不生成棋子图片",
+                StoneImageFactory.getInstance().getStone(StoneColor.EMPTY, 24) == null);
+
+        GuiController controller = new GuiController();
+        controller.bind(new GuiView() {
+            public void render(GameViewData data) {
+            }
+
+            public void showFeedback(Result result) {
+            }
+
+            public void setTipsVisible(boolean visible) {
+            }
+        });
+        controller.startGame("gomoku", 8);
+        controller.onBoardClick(5, 1);
+        check("GUI 控制器把点击转发到后端",
+                controller.getFacade().getViewData().getBoardColor(0, 4) == StoneColor.BLACK);
+        controller.toggleTips();
+        check("GUI 控制器可切换提示显隐", !controller.isTipsVisible());
     }
 
     private static void check(String name, boolean condition) {
